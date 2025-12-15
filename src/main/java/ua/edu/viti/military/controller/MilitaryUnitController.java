@@ -25,6 +25,7 @@ public class MilitaryUnitController {
     private final MilitaryUnitService militaryUnitService;
 
     @PostMapping
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ADMIN', 'COMMANDER')")
     @Operation(summary = "Створити новий підрозділ")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Підрозділ успішно створено"),
@@ -96,6 +97,7 @@ public class MilitaryUnitController {
     }
 
     @PutMapping("/{id}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ADMIN', 'COMMANDER')")
     @Operation(summary = "Оновити підрозділ")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Підрозділ успішно оновлено"),
@@ -111,6 +113,7 @@ public class MilitaryUnitController {
     }
 
     @DeleteMapping("/{id}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ADMIN', 'COMMANDER')")
     @Operation(summary = "Видалити підрозділ")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "204", description = "Підрозділ успішно видалено"),

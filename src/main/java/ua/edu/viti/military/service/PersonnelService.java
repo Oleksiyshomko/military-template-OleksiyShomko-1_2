@@ -2,6 +2,7 @@ package ua.edu.viti.military.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ua.edu.viti.military.dto.request.PersonnelRequest;
@@ -28,6 +29,7 @@ public class PersonnelService {
 
     private final PersonnelRepository personnelRepository;
     private final MilitaryUnitRepository militaryUnitRepository;
+    private final MovementLogService movementLogService;
 
     // === CREATE ===
     public PersonnelResponse create(PersonnelRequest request) {
@@ -59,6 +61,12 @@ public class PersonnelService {
 
         Personnel saved = personnelRepository.save(personnel);
         log.info("Створено військовослужбовця з ID: {}", saved.getId());
+        
+        // Логування операції
+        String username = getCurrentUsername();
+        movementLogService.logMovement(saved.getId(), "APPOINTED", 
+                "Створення нового військовослужбовця", username);
+        
         return mapToResponse(saved);
     }
 
@@ -74,6 +82,7 @@ public class PersonnelService {
 
     // === READ BY ID ===
     @Transactional(readOnly = true)
+    @org.springframework.cache.annotation.Cacheable(value = "personnel", key = "#id")
     public PersonnelResponse findById(Long id) {
         log.debug("Пошук військовослужбовця за ID: {}", id);
         Personnel personnel = getPersonnelOrThrow(id);
@@ -152,6 +161,7 @@ public class PersonnelService {
     }
 
     // === UPDATE ===
+    @org.springframework.cache.annotation.CacheEvict(value = "personnel", key = "#id")
     public PersonnelResponse update(Long id, PersonnelRequest request) {
         log.debug("Оновлення військовослужбовця з ID: {}", id);
         
@@ -188,10 +198,17 @@ public class PersonnelService {
 
         Personnel updated = personnelRepository.save(existing);
         log.info("Оновлено військовослужбовця з ID: {}", id);
+        
+        // Логування операції
+        String username = getCurrentUsername();
+        movementLogService.logMovement(id, "TRANSFERRED", 
+                "Оновлення даних військовослужбовця", username);
+        
         return mapToResponse(updated);
     }
 
     // === DELETE ===
+    @org.springframework.cache.annotation.CacheEvict(value = "personnel", key = "#id")
     public void delete(Long id) {
         log.debug("Видалення військовослужбовця з ID: {}", id);
         
@@ -204,6 +221,11 @@ public class PersonnelService {
         if (!commandedUnits.isEmpty()) {
             throw new BusinessLogicException("Неможливо видалити військовослужбовця, який є командиром підрозділу");
         }
+        
+        // Логування операції перед видаленням
+        String username = getCurrentUsername();
+        movementLogService.logMovement(id, "DISCHARGED", 
+                "Видалення військовослужбовця з системи", username);
         
         personnelRepository.deleteById(id);
         log.info("Видалено військовослужбовця з ID: {}", id);
@@ -280,5 +302,21 @@ public class PersonnelService {
         }
 
         return builder.build();
+    }
+
+    /**
+     * Отримує імʼя поточного користувача з Security Context
+     */
+    private String getCurrentUsername() {
+        try {
+            Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+            if (principal instanceof org.springframework.security.core.userdetails.UserDetails) {
+                return ((org.springframework.security.core.userdetails.UserDetails) principal).getUsername();
+            }
+            return principal.toString();
+        } catch (Exception e) {
+            log.warn("Не вдалось отримати імʼя користувача: {}", e.getMessage());
+            return "SYSTEM";
+        }
     }
 }

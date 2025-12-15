@@ -25,6 +25,7 @@ public class UnitTypeController {
     private final UnitTypeService unitTypeService;
 
     @PostMapping
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ADMIN')")
     @Operation(summary = "Створити новий тип підрозділу")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Тип підрозділу успішно створено"),
@@ -79,6 +80,7 @@ public class UnitTypeController {
     }
 
     @PutMapping("/{id}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ADMIN')")
     @Operation(summary = "Оновити тип підрозділу")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Тип підрозділу успішно оновлено"),
@@ -94,6 +96,7 @@ public class UnitTypeController {
     }
 
     @DeleteMapping("/{id}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ADMIN')")
     @Operation(summary = "Видалити тип підрозділу")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "204", description = "Тип підрозділу успішно видалено"),

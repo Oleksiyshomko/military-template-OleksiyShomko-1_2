@@ -27,6 +27,7 @@ public class PersonnelController {
     private final PersonnelService personnelService;
 
     @PostMapping
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ADMIN', 'COMMANDER', 'HR')")
     @Operation(summary = "Створити нового військовослужбовця")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Військовослужбовця успішно створено"),
@@ -125,6 +126,7 @@ public class PersonnelController {
     }
 
     @PutMapping("/{id}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ADMIN', 'COMMANDER', 'HR')")
     @Operation(summary = "Оновити військовослужбовця")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Військовослужбовця успішно оновлено"),
@@ -140,6 +142,7 @@ public class PersonnelController {
     }
 
     @DeleteMapping("/{id}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ADMIN', 'COMMANDER', 'HR')")
     @Operation(summary = "Видалити військовослужбовця")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "204", description = "Військовослужбовця успішно видалено"),
